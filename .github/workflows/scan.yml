@@ -82,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
       - id: scan
-        uses: sisaku-security/sisakulint-action@433b46778c3b4e8af22246146eb96a5ab240366a  # v1.0.0
+        uses: sisaku-security/sisakulint-action@868ab7c358cd7066b1ed5bbc50ca743fc2397d38  # v1.0.0
         with:
           version: ${{ inputs.version }}
           working-directory: ${{ inputs.working-directory }}
