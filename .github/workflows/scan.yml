@@ -47,7 +47,7 @@ on:
         description: Runner label. Override to use self-hosted or larger runners.
         required: false
         type: string
-        default: "ubuntu-latest"
+        default: "ubuntu-latest" # hosted-ok: callers in other organizations have no gh-intel runner
     outputs:
       sarif-file:
         description: Path to the generated SARIF file.
@@ -68,7 +68,7 @@ permissions:
 jobs:
   scan:
     name: sisakulint
-    runs-on: ${{ inputs.runs-on }}
+    runs-on: ${{ inputs.runs-on }} # hosted-ok: see the default of the input
     permissions:
       contents: read
       security-events: write

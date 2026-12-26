@@ -11,7 +11,8 @@ permissions:
 jobs:
   smoke-pinned:
     name: pinned version + dry-run autofix
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 10
     permissions:
       contents: read
       security-events: write
@@ -34,7 +35,8 @@ jobs:
 
   smoke-default:
     name: default version + permissive gate
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -45,7 +47,7 @@ jobs:
 
   smoke-reusable:
     name: reusable workflow self-call
-    uses: ./.github/workflows/scan.yml
+    uses: ./.github/workflows/scan.yml # hosted-ok: tests the default runner that other organizations use
     permissions:
       contents: read
       security-events: write
@@ -54,7 +56,8 @@ jobs:
 
   drift:
     name: action.yml / scan.yml / README drift
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
