@@ -23,7 +23,7 @@ jobs:
       - id: scan
         uses: ./
         with:
-          version: "0.3.0"
+          version: "0.5.0"
           autofix: dry-run
           fail-on: critical
           upload-sarif: false

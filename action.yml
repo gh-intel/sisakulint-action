@@ -8,10 +8,10 @@ branding:
 inputs:
   version:
     description: |
-      sisakulint release tag to install (e.g. "0.3.0", "v0.3.0").
+      sisakulint release tag to install (e.g. "0.5.0", "v0.5.0"). 0.4.0 or later.
       Defaults to the version pinned by this Action release.
     required: false
-    default: "0.3.0"
+    default: "0.5.0"
   working-directory:
     description: Directory to run sisakulint from. Defaults to the repo root ($GITHUB_WORKSPACE).
     required: false
@@ -19,17 +19,17 @@ inputs:
   args:
     description: |
       Extra raw args passed verbatim to sisakulint after the standard flags.
-      Use for things like `-ignore "pattern"` or specific file paths.
+      Use for things like `--skip-rule permissions` or specific file paths.
     required: false
     default: ""
   config-file:
-    description: Path to a sisakulint config file (passed as `-config-file`).
+    description: Path to a sisakulint config file (passed as `--config`).
     required: false
     default: ""
   autofix:
     description: |
       Auto-fix mode. One of: off | on | dry-run.
-      `dry-run` reports proposed fixes without modifying files.
+      `dry-run` also prints the proposed fixes as a diff, without modifying files.
       `on` writes fixes in place. Use it with a follow-up commit/push step.
     required: false
     default: "off"
@@ -37,9 +37,20 @@ inputs:
     description: |
       Minimum finding severity that fails the job.
       One of: none | low | medium | high | critical.
-      `none` always succeeds; `critical` only fails on -critical rules; etc.
+      Findings of every certainty count. Quality findings never fail the job.
+      `none` does not fail on findings.
     required: false
     default: "high"
+  online:
+    description: |
+      Ask the GitHub API about the repository and the actions it uses (true/false).
+      Needed by rules such as known-vulnerable-actions and archived-uses.
+    required: false
+    default: "true"
+  github-token:
+    description: Token for the GitHub API when `online` is true.
+    required: false
+    default: ${{ github.token }}
   upload-sarif:
     description: |
       Upload SARIF results to GitHub Code Scanning (true/false).
@@ -80,6 +91,10 @@ runs:
           echo "::error::version input must be a release tag like 0.3.0"
           exit 1
         fi
+        if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [[ "$VERSION" =~ ^0\.[0-3]\. ]]; then
+          echo "::error::version must be 0.4.0 or later; to run sisakulint 0.3.x, use gh-intel/sisakulint-action v1.0.0"
+          exit 1
+        fi
         case "$RUNNER_OS" in
           Linux)   os=linux ;;
           macOS)   os=darwin ;;
@@ -98,7 +113,7 @@ runs:
         mkdir -p "$install_dir"
         cd "$install_dir"
 
-        base="https://github.com/sisaku-security/sisakulint/releases/download/v${VERSION}"
+        base="https://github.com/gh-intel/sisakulint/releases/download/v${VERSION}"
         archive="sisakulint_${VERSION}_${os}_${arch}.tar.gz"
         checksums="sisakulint_${VERSION}_checksums.txt"
 
@@ -136,70 +151,9 @@ runs:
         SISAKULINT_WORKDIR: ${{ inputs.working-directory }}
         SISAKULINT_SARIF: ${{ inputs.sarif-file }}
         SISAKULINT_FAIL_ON: ${{ inputs.fail-on }}
-      run: |
-        set -euo pipefail
-        if [[ -n "$SISAKULINT_WORKDIR" ]]; then
-          cd "$SISAKULINT_WORKDIR"
-        fi
-
-        case "$SISAKULINT_AUTOFIX" in
-          off|on|dry-run) ;;
-          *) echo "::error::autofix must be one of: off, on, dry-run (got: $SISAKULINT_AUTOFIX)"; exit 1 ;;
-        esac
-
-        case "$SISAKULINT_FAIL_ON" in
-          none|low|medium|high|critical) ;;
-          *) echo "::error::fail-on must be one of: none, low, medium, high, critical (got: $SISAKULINT_FAIL_ON)"; exit 1 ;;
-        esac
-
-        sarif_abs="$SISAKULINT_SARIF"
-        case "$sarif_abs" in /*) ;; *) sarif_abs="$PWD/$sarif_abs" ;; esac
-        mkdir -p "$(dirname "$sarif_abs")"
-
-        cfg_args=()
-        if [[ -n "$SISAKULINT_CONFIG" ]]; then
-          cfg_args+=(-config-file "$SISAKULINT_CONFIG")
-        fi
-
-        # POSIX shell-quote aware split so users can pass args like:
-        #   -ignore "rule-id"
-        # without the quotes being preserved as literal characters.
-        extra_args=()
-        while IFS= read -r tok; do
-          extra_args+=("$tok")
-        done < <(
-          python3 -c 'import shlex,sys; sys.stdout.write("".join(t+chr(10) for t in shlex.split(sys.argv[1])))' "$SISAKULINT_ARGS"
-        )
-
-        echo "::group::sisakulint scan (SARIF)"
-        set +e
-        sisakulint \
-          -fix "$SISAKULINT_AUTOFIX" \
-          "${cfg_args[@]}" \
-          -format '{{sarif .}}' \
-          "${extra_args[@]}" \
-          > "$sarif_abs"
-        scan_exit=$?
-        set -e
-        echo "scan_exit=$scan_exit"
-        echo "::endgroup::"
-
-        if [[ ! -s "$sarif_abs" ]]; then
-          echo "::error::sisakulint produced no SARIF output (exit=$scan_exit)"
-          exit "${scan_exit:-1}"
-        fi
-
-        echo "::group::Emitting GitHub annotations"
-        python3 "$GITHUB_ACTION_PATH/scripts/sarif_annotate.py" "$sarif_abs"
-        echo "::endgroup::"
-
-        echo "::group::Applying fail-on policy (threshold=$SISAKULINT_FAIL_ON)"
-        set +e
-        python3 "$GITHUB_ACTION_PATH/scripts/sarif_gate.py" "$sarif_abs" "$SISAKULINT_FAIL_ON"
-        gate_exit=$?
-        set -e
-        echo "::endgroup::"
-        exit $gate_exit
+        SISAKULINT_ONLINE: ${{ inputs.online }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/scan.sh"
 
     - name: Upload SARIF to Code Scanning
       if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles(inputs.sarif-file) != '' }}

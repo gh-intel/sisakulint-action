@@ -53,16 +53,27 @@ Findings appear as inline PR annotations. To also push them to **Security → Co
 > [!TIP]
 > [Dependabot](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#package-ecosystem) updates the SHA *and* the trailing version comment together.
 
+## Upgrading from v1.0.0
+
+The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See the [migration guide](https://github.com/gh-intel/sisakulint/blob/main/MIGRATION.md). The examples below that pin v1.0.0 still run 0.3.0.
+
+- More runs fail: every finding now has a severity, so the default `fail-on: high` covers more findings.
+- `args`: 0.3.0 flags such as `-ignore` are errors. Use flags such as `--skip-rule`.
+- `config-file`: the file format changed. Convert it with `sisakulint --init --legacy-configuration FILE`.
+- `version`: releases older than 0.4.0 are rejected.
+
 ## Inputs
 
 | Name | Default | Description |
 |---|---|---|
-| `version` | `0.3.0` | sisakulint release tag to install. Pinned to the version this Action release was tested against. Override to roll forward (e.g. `0.4.0`). |
+| `version` | `0.5.0` | sisakulint release tag to install, 0.4.0 or later. Pinned to the version this Action release was tested against. |
 | `working-directory` | repo root | Directory to `cd` into before running sisakulint. |
-| `args` | `""` | Extra raw args appended to the sisakulint invocation (e.g. `-ignore "missing-timeout-minutes"`). |
-| `config-file` | `""` | Path to a sisakulint config file. Passed as `-config-file`. |
-| `autofix` | `off` | `off` \| `on` \| `dry-run`. `on` rewrites files in place; pair with a commit step. |
-| `fail-on` | `high` | `none` \| `low` \| `medium` \| `high` \| `critical`. Minimum severity that fails the job. |
+| `args` | `""` | Extra raw args appended to the sisakulint invocation (e.g. `--skip-rule permissions`). |
+| `config-file` | `""` | Path to a sisakulint config file. Passed as `--config`. |
+| `autofix` | `off` | `off` \| `on` \| `dry-run`. `on` rewrites files in place; pair with a commit step. `dry-run` also prints the diff. |
+| `fail-on` | `high` | `none` \| `low` \| `medium` \| `high` \| `critical`. Minimum severity that fails the job. Quality findings never fail it. |
+| `online` | `true` | Ask the GitHub API about the repository and the actions it uses. |
+| `github-token` | `${{ github.token }}` | Token for the GitHub API when `online` is true. |
 | `upload-sarif` | `false` | Upload the SARIF result to GitHub Code Scanning. Requires `security-events: write`. |
 | `sarif-file` | `sisakulint.sarif` | Path the SARIF report is written to. |
 
@@ -114,8 +125,8 @@ Findings appear as inline PR annotations. To also push them to **Security → Co
           persist-credentials: false
       - uses: gh-intel/sisakulint-action@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
         with:
-          config-file: .github/sisakulint.yaml
-          args: -ignore "some-rule-id"
+          config-file: .github/sisakulint-config.yaml
+          args: --skip-rule permissions
 ```
 
 ## Org-wide rollout (reusable workflow)
