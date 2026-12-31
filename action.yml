@@ -30,7 +30,7 @@ inputs:
     description: |
       Auto-fix mode. One of: off | on | dry-run.
       `dry-run` also prints the proposed fixes as a diff, without modifying files.
-      `on` writes fixes in-place — use with a follow-up commit/push step.
+      `on` writes fixes in place. Use it with a follow-up commit/push step.
     required: false
     default: "off"
   fail-on:

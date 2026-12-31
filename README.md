@@ -4,9 +4,9 @@
 [![Marketplace](https://img.shields.io/badge/Marketplace-sisakulint-purple?logo=github)](https://github.com/marketplace/actions/sisakulint)
 [![License](https://img.shields.io/github/license/gh-intel/sisakulint-action)](./LICENSE)
 
-A GitHub Action that runs [**sisakulint**](https://github.com/gh-intel/sisakulint) — a fast, CI-friendly static linter and SAST for GitHub Actions workflows — and uploads the results to GitHub Code Scanning.
+A GitHub Action that runs [**sisakulint**](https://github.com/gh-intel/sisakulint), a static security linter for GitHub Actions workflows, and uploads the results to GitHub Code Scanning.
 
-sisakulint covers the [OWASP Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/): code injection via `${{ }}`, dangerous triggers (`pull_request_target`), unpinned actions, secret exfiltration, broad permissions, and more — with autofix support.
+sisakulint covers the [OWASP Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/): code injection via `${{ }}`, dangerous triggers (`pull_request_target`), unpinned actions, secret exfiltration, broad permissions, and more. It can fix many of the findings automatically.
 
 ## Quick start
 
@@ -179,7 +179,7 @@ jq --argjson rid "$REPO_ID" \
 
 The ruleset template is at [`examples/org-required-ruleset.json`](./examples/org-required-ruleset.json).
 By default it targets `~DEFAULT_BRANCH` on `~ALL` repos with branch protection
-eligibility — adjust `conditions.repository_name` (or use `repository_property`
+eligibility. Adjust `conditions.repository_name` (or use `repository_property`
 conditions) to scope it to a subset.
 
 ### 3. Or distribute via the org `.github` repo as a template
@@ -193,8 +193,8 @@ opt-in adoption rather than mandatory enforcement.
 
 This Action needs
 
-- `contents: read` — to read your workflow files.
-- `security-events: write` — only when `upload-sarif: true`, to push SARIF into Code Scanning.
+- `contents: read` to read your workflow files.
+- `security-events: write` to push SARIF into Code Scanning, only when `upload-sarif: true`.
 
 If your repo is in an org without GitHub Advanced Security, Code Scanning isn't available; use `upload-sarif: false` (default) and rely on the inline PR annotations.
 
