@@ -28,10 +28,14 @@ jobs:
           fail-on: critical
           upload-sarif: false
       - name: Show outputs
+        env:
+          VERSION: ${{ steps.scan.outputs.resolved-version }}
+          FINDINGS: ${{ steps.scan.outputs.findings }}
+          FAILING: ${{ steps.scan.outputs.failing-findings }}
         run: |
-          echo "version=${{ steps.scan.outputs.resolved-version }}"
-          echo "findings=${{ steps.scan.outputs.findings }}"
-          echo "failing=${{ steps.scan.outputs.failing-findings }}"
+          echo "version=$VERSION"
+          echo "findings=$FINDINGS"
+          echo "failing=$FAILING"
 
   smoke-default:
     name: default version + permissive gate

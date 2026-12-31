@@ -87,7 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - id: scan
-        uses: gh-intel/sisakulint-action@524d23c22abfdb46dc28cea8b3afaedf468f5371  # sisakulint 0.5.0, not released yet
+        uses: gh-intel/sisakulint-action@0a2bfb7174a04fb30b598b392d0f12d86d5f6e6b  # sisakulint 0.5.0, not released yet
         with:
           version: ${{ inputs.version }}
           working-directory: ${{ inputs.working-directory }}
