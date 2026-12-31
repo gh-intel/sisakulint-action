@@ -4,10 +4,10 @@ on:
   workflow_call:
     inputs:
       version:
-        description: sisakulint release tag to install (e.g. "0.3.0").
+        description: sisakulint release tag to install (e.g. "0.5.0"). 0.4.0 or later.
         required: false
         type: string
-        default: "0.3.0"
+        default: "0.5.0"
       working-directory:
         description: Directory to run sisakulint from.
         required: false
@@ -19,7 +19,7 @@ on:
         type: string
         default: ""
       config-file:
-        description: Path to a sisakulint config file (passed as `-config-file`).
+        description: Path to a sisakulint config file (passed as `--config`).
         required: false
         type: string
         default: ""
@@ -33,6 +33,11 @@ on:
         required: false
         type: string
         default: "high"
+      online:
+        description: Ask the GitHub API about the repository and the actions it uses (true/false).
+        required: false
+        type: string
+        default: "true"
       upload-sarif:
         description: Upload the SARIF result to GitHub Code Scanning.
         required: false
@@ -82,7 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - id: scan
-        uses: sisaku-security/sisakulint-action@94404425c90625fb6e12f23184f99b10e1596224  # v1.0.0
+        uses: gh-intel/sisakulint-action@524d23c22abfdb46dc28cea8b3afaedf468f5371  # sisakulint 0.5.0, not released yet
         with:
           version: ${{ inputs.version }}
           working-directory: ${{ inputs.working-directory }}
@@ -90,5 +95,6 @@ jobs:
           config-file: ${{ inputs.config-file }}
           autofix: ${{ inputs.autofix }}
           fail-on: ${{ inputs.fail-on }}
+          online: ${{ inputs.online }}
           upload-sarif: ${{ inputs.upload-sarif }}
           sarif-file: ${{ inputs.sarif-file }}

@@ -27,6 +27,8 @@ REUSABLE = ROOT / ".github/workflows/scan.yml"
 README = ROOT / "README.md"
 
 REUSABLE_ONLY_INPUTS = {"runs-on"}
+# A secret default: the composite action fills it with github.token in the reusable workflow too.
+COMPOSITE_ONLY_INPUTS = {"github-token"}
 
 
 def _norm_default(v: object) -> str:
@@ -92,7 +94,7 @@ def main() -> int:
 
     errs: list[str] = []
 
-    only_a = set(a_in) - set(r_in)
+    only_a = set(a_in) - set(r_in) - COMPOSITE_ONLY_INPUTS
     only_r = set(r_in) - set(a_in)
     if only_a:
         errs.append(f"scan.yml missing inputs: {sorted(only_a)}")
