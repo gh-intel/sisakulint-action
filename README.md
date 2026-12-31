@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683            # v4.2.2
         with:
           persist-credentials: false
-      - uses: gh-intel/sisakulint-action@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
+      - uses: gh-intel/sisakulint-action@36653de2deae4d2e95f777fce3e3b10f9493180e  # v1.0.1
 ```
 
 And the matching `.github/dependabot.yaml` so SHA bumps come in as reviewable PRs:
@@ -55,7 +55,7 @@ Findings appear as inline PR annotations. To also push them to **Security → Co
 
 ## Upgrading from v1.0.0
 
-The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See the [migration guide](https://github.com/gh-intel/sisakulint/blob/main/MIGRATION.md). The examples below that pin v1.0.0 still run 0.3.0.
+The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See the [migration guide](https://github.com/gh-intel/sisakulint/blob/main/MIGRATION.md). The examples below run v1.0.1, or pass `version: "0.3.9"` to the reusable workflow: 0.3.0 rebuilt with a patched Go toolchain. v1.0.0 downloads 0.3.0, whose executables have published advisories.
 
 - More runs fail: every finding now has a severity, so the default `fail-on: high` covers more findings.
 - `args`: 0.3.0 flags such as `-ignore` are errors. Use flags such as `--skip-rule`.
@@ -94,7 +94,7 @@ The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683            # v4.2.2
         with:
           persist-credentials: false
-      - uses: gh-intel/sisakulint-action@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
+      - uses: gh-intel/sisakulint-action@36653de2deae4d2e95f777fce3e3b10f9493180e  # v1.0.1
         with:
           fail-on: critical
           upload-sarif: true
@@ -106,7 +106,7 @@ The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683            # v4.2.2
         with:
           persist-credentials: false
-      - uses: gh-intel/sisakulint-action@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
+      - uses: gh-intel/sisakulint-action@36653de2deae4d2e95f777fce3e3b10f9493180e  # v1.0.1
         with:
           autofix: "on"
           fail-on: none
@@ -123,7 +123,7 @@ The next release runs sisakulint 0.5.0, which is not compatible with 0.3.0. See 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683            # v4.2.2
         with:
           persist-credentials: false
-      - uses: gh-intel/sisakulint-action@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
+      - uses: gh-intel/sisakulint-action@36653de2deae4d2e95f777fce3e3b10f9493180e  # v1.0.1
         with:
           config-file: .github/sisakulint-config.yaml
           args: --skip-rule permissions
@@ -155,6 +155,7 @@ jobs:
   scan:
     uses: gh-intel/sisakulint-action/.github/workflows/scan.yml@596af4ab15e8c5b232c74aa97525a0302e7b7af4  # v1.0.0
     with:
+      version: "0.3.9"
       fail-on: critical
       upload-sarif: true
 ```
